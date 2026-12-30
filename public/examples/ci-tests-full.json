@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "0.1",
+  "traceId": "sample-ci-tests-full",
+  "title": "CI test discovery · Full tool catalog",
+  "source": "noematrace",
+  "task": "CI is green, but the report shows zero tests. Find out why.",
+  "startedAt": "2026-01-12T09:00:00.000Z",
+  "endedAt": "2026-01-12T09:00:11.590Z",
+  "metadata": {
+    "synthetic": true
+  },
+  "steps": [
+    {
+      "id": "ci-1",
+      "order": 1,
+      "type": "user_input",
+      "status": "success",
+      "title": "Investigate the empty test report",
+      "latencyMs": 190,
+      "startedAt": "2026-01-12T09:00:00.000Z",
+      "endedAt": "2026-01-12T09:00:00.190Z",
+      "input": "CI is green, but the report shows zero tests. Find out why."
+    },
+    {
+      "id": "ci-2",
+      "order": 2,
+      "type": "llm_call",
+      "status": "success",
+      "title": "Plan a test discovery check",
+      "latencyMs": 1420,
+      "startedAt": "2026-01-12T09:00:00.190Z",
+      "endedAt": "2026-01-12T09:00:01.610Z",
+      "output": "Read the runner config and compare the include pattern with the files on disk.",
+      "parentId": "ci-1",
+      "tokens": {
+        "input": 2100,
+        "output": 200,
+        "total": 2300
+      },
+      "costUsd": {
+        "input": 0.00525,
+        "output": 0.002,
+        "total": 0.00725
+      },
+      "model": "gpt-4o",
+      "contextWindow": {
+        "totalTokens": 2100,
+        "blocks": [
+          {
+            "id": "guide",
+            "category": "system_prompt",
+            "tokenCount": 320,
+            "used": true
+          },
+          {
+            "id": "tools",
+            "category": "tool_description",
+            "tokenCount": 240,
+            "used": true
+          },
+          {
+            "id": "rules",
+            "category": "retrieved_context",
+            "tokenCount": 1540,
+            "used": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ci-3",
+      "order": 3,
+      "type": "tool_call",
+      "status": "success",
+      "title": "Read Vitest configuration",
+      "latencyMs": 680,
+      "startedAt": "2026-01-12T09:00:01.610Z",
+      "endedAt": "2026-01-12T09:00:02.290Z",
+      "tool": {
+        "name": "read_file",
+        "arguments": {
+          "path": "vitest.config.ts"
+        }
+      },
+      "output": {
+        "test": {
+          "include": [
+            "src/**/*.test.ts"
+          ],
+          "passWithNoTests": true
+        }
+      },
+      "parentId": "ci-2"
+    },
+    {
+      "id": "ci-4",
+      "order": 4,
+      "type": "tool_call",
+      "status": "warning",
+      "title": "Reproduce the CI run",
+      "latencyMs": 1250,
+      "startedAt": "2026-01-12T09:00:02.290Z",
+      "endedAt": "2026-01-12T09:00:03.540Z",
+      "tool": {
+        "name": "run_tests",
+        "arguments": {
+          "include": [
+            "src/**/*.test.ts"
+          ],
+          "passWithNoTests": true
+        }
+      },
+      "output": {
+        "exitCode": 0,
+        "files": 0,
+        "tests": 0
+      },
+      "metadata": {
+        "note": "The command exited successfully but ran zero tests."
+      },
+      "parentId": "ci-2"
+    },
+    {
+      "id": "ci-5",
+      "order": 5,
+      "type": "llm_call",
+      "status": "warning",
+      "title": "Check the filename pattern",
+      "latencyMs": 2090,
+      "startedAt": "2026-01-12T09:00:03.540Z",
+      "endedAt": "2026-01-12T09:00:05.630Z",
+      "input": "No files matched the configured pattern.",
+      "output": "Look for other test filename suffixes in the source tree.",
+      "parentId": "ci-4",
+      "tokens": {
+        "input": 11600,
+        "output": 260,
+        "total": 11860
+      },
+      "costUsd": {
+        "input": 0.029,
+        "output": 0.0026,
+        "total": 0.0316
+      },
+      "model": "gpt-4o",
+      "contextWindow": {
+        "totalTokens": 11600,
+        "blocks": [
+          {
+            "id": "guide",
+            "category": "system_prompt",
+            "tokenCount": 320,
+            "used": true
+          },
+          {
+            "id": "tools",
+            "category": "tool_description",
+            "tokenCount": 240,
+            "used": true
+          },
+          {
+            "id": "rules",
+            "category": "retrieved_context",
+            "tokenCount": 1760,
+            "used": true
+          },
+          {
+            "id": "unused-tools",
+            "category": "tool_description",
+            "tokenCount": 9280,
+            "used": false
+          }
+        ]
+      },
+      "metadata": {
+        "note": "This simulated run includes the full tool catalog in the prompt."
+      }
+    },
+    {
+      "id": "ci-6",
+      "order": 6,
+      "type": "retrieval",
+      "status": "success",
+      "title": "Find test files",
+      "latencyMs": 720,
+      "startedAt": "2026-01-12T09:00:05.630Z",
+      "endedAt": "2026-01-12T09:00:06.350Z",
+      "input": {
+        "pattern": "src/**/*.{test,spec}.ts"
+      },
+      "output": [
+        "src/search.spec.ts",
+        "src/export.spec.ts"
+      ],
+      "parentId": "ci-5"
+    },
+    {
+      "id": "ci-7",
+      "order": 7,
+      "type": "llm_call",
+      "status": "success",
+      "title": "Adjust the include pattern",
+      "latencyMs": 1570,
+      "startedAt": "2026-01-12T09:00:06.350Z",
+      "endedAt": "2026-01-12T09:00:07.920Z",
+      "output": "Include both .spec.ts and .test.ts files. Treat an empty run as a failure.",
+      "parentId": "ci-6",
+      "tokens": {
+        "input": 2220,
+        "output": 210,
+        "total": 2430
+      },
+      "costUsd": {
+        "input": 0.00555,
+        "output": 0.0021000000000000003,
+        "total": 0.0076500000000000005
+      },
+      "model": "gpt-4o",
+      "contextWindow": {
+        "totalTokens": 2220,
+        "blocks": [
+          {
+            "id": "guide",
+            "category": "system_prompt",
+            "tokenCount": 320,
+            "used": true
+          },
+          {
+            "id": "tools",
+            "category": "tool_description",
+            "tokenCount": 240,
+            "used": true
+          },
+          {
+            "id": "rules",
+            "category": "retrieved_context",
+            "tokenCount": 1660,
+            "used": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ci-8",
+      "order": 8,
+      "type": "tool_call",
+      "status": "success",
+      "title": "Rerun the test suite",
+      "latencyMs": 1310,
+      "startedAt": "2026-01-12T09:00:07.920Z",
+      "endedAt": "2026-01-12T09:00:09.230Z",
+      "tool": {
+        "name": "run_tests",
+        "arguments": {
+          "include": [
+            "src/**/*.{test,spec}.ts"
+          ],
+          "passWithNoTests": false
+        }
+      },
+      "output": {
+        "exitCode": 0,
+        "files": 2,
+        "tests": 24,
+        "passed": 24,
+        "failed": 0
+      },
+      "parentId": "ci-7"
+    },
+    {
+      "id": "ci-9",
+      "order": 9,
+      "type": "llm_call",
+      "status": "success",
+      "title": "Verify all 24 results",
+      "latencyMs": 1940,
+      "startedAt": "2026-01-12T09:00:09.230Z",
+      "endedAt": "2026-01-12T09:00:11.170Z",
+      "input": "Both test files were discovered.",
+      "output": "All 24 tests passed. The previous pattern skipped both .spec.ts files.",
+      "parentId": "ci-8",
+      "tokens": {
+        "input": 2450,
+        "output": 220,
+        "total": 2670
+      },
+      "costUsd": {
+        "input": 0.006125,
+        "output": 0.0022,
+        "total": 0.008325
+      },
+      "model": "gpt-4o",
+      "contextWindow": {
+        "totalTokens": 2450,
+        "blocks": [
+          {
+            "id": "guide",
+            "category": "system_prompt",
+            "tokenCount": 320,
+            "used": true
+          },
+          {
+            "id": "tools",
+            "category": "tool_description",
+            "tokenCount": 240,
+            "used": true
+          },
+          {
+            "id": "rules",
+            "category": "retrieved_context",
+            "tokenCount": 1890,
+            "used": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ci-10",
+      "order": 10,
+      "type": "final_answer",
+      "status": "success",
+      "title": "Summarize the CI fix",
+      "latencyMs": 420,
+      "startedAt": "2026-01-12T09:00:11.170Z",
+      "endedAt": "2026-01-12T09:00:11.590Z",
+      "output": "Update the include pattern in vitest.config.ts and disable passWithNoTests. The rerun passed all 24 tests.",
+      "parentId": "ci-9"
+    }
+  ]
+}
